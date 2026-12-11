@@ -30,8 +30,30 @@ pub fn get_resolution_height() -> u32 {
     unsafe { *RESOLUTION_HEIGHT_PTR }
 }
 
+/// `sgl_SetConstantColor` is exported by ddraw_Dll.dll, not Patrician3.exe. Resolve it at runtime
+/// instead of assuming the dll sits at its preferred base 0x05000000.
 pub fn ddraw_set_constant_color(color: u32) {
-    let function: extern "cdecl" fn(color: u32) = unsafe { mem::transmute(0x0500F790) };
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleA, GetProcAddress};
+    static FN: AtomicUsize = AtomicUsize::new(0);
+
+    let mut addr = FN.load(Ordering::Relaxed);
+    if addr == 0 {
+        unsafe {
+            let module = GetModuleHandleA(c"ddraw_Dll.dll".as_ptr() as _);
+            if module != 0 {
+                if let Some(f) = GetProcAddress(module, c"sgl_SetConstantColor".as_ptr() as _) {
+                    addr = f as usize;
+                }
+            }
+        }
+        if addr == 0 {
+            log::error!("sgl_SetConstantColor not found in ddraw_Dll.dll");
+            return;
+        }
+        FN.store(addr, Ordering::Relaxed);
+    }
+    let function: extern "cdecl" fn(color: u32) = unsafe { mem::transmute(addr) };
     function(color)
 }
 
