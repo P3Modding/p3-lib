@@ -1,0 +1,14 @@
+[package]
+name = "mod-remember-selected-ship"
+description = "Shipyard, tavern and weaponsmith menus open with the ship you selected instead of the first one in port."
+edition = "2021"
+version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+name = "remember_selected_ship"
+
+[dependencies]
+hooklet.workspace = true
+p3-api = { path = "../p3-api" }
+windows = { version = "0.48", features = ["Win32_Foundation", "Win32_System_LibraryLoader", "Win32_System_ProcessStatus", "Win32_System_Threading"] }
