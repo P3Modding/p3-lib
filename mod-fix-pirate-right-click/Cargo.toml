@@ -1,0 +1,14 @@
+[package]
+name = "mod-fix-pirate-right-click"
+description = "Right-clicking a pirate on the sea map attacks him instead of setting a waypoint."
+edition = "2021"
+version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+name = "fix_pirate_right_click"
+
+[dependencies]
+hooklet.workspace = true
+p3-api = { path = "../p3-api" }
+windows = { version = "0.48", features = ["Win32_Foundation", "Win32_System_LibraryLoader", "Win32_System_ProcessStatus", "Win32_System_Threading"] }
