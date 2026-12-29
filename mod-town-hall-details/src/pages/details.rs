@@ -4,7 +4,10 @@ use p3_api::{
     game_world::GAME_WORLD_PTR,
     ui::{font, ui_town_hall_window::UITownHallWindowPtr},
 };
-use std::ffi::{CStr, CString};
+use std::{
+    ffi::{CStr, CString},
+    sync::Mutex,
+};
 
 const COL_OFFSETS: &[i32; 4] = &[90, 180, 270, 360];
 pub static TITLE: &CStr = c"Details";
@@ -13,7 +16,11 @@ pub static STOCK: &CStr = c"Stock";
 pub static CONSUMPTION: &CStr = c"Consumption";
 pub static RATIO: &CStr = c"Ratio";
 
-#[derive(Debug, Default)]
+/// The shown data. It only changes together with a full redraw, because in between the game redraws parts of the window,
+/// which must show the same numbers as the rest.
+static SNAPSHOT: Mutex<Option<[HanseaticWareData; 20]>> = Mutex::new(None);
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct HanseaticWareData {
     total_wares: i32,
     total_consumption: i32,
@@ -30,7 +37,7 @@ impl HanseaticWareData {
     }
 }
 
-pub(crate) unsafe fn draw_page(window: UITownHallWindowPtr) {
+unsafe fn collect_hanse_data() -> [HanseaticWareData; 20] {
     let mut hanse_data: [HanseaticWareData; 20] = Default::default();
     let towns_count = GAME_WORLD_PTR.get_towns_count();
 
@@ -60,6 +67,20 @@ pub(crate) unsafe fn draw_page(window: UITownHallWindowPtr) {
         }
     }
     hanse_data.sort_by_key(|a| a.get_ratio());
+    hanse_data
+}
+
+/// Reads the current data and returns whether it differs from the shown data.
+pub(crate) unsafe fn refresh() -> bool {
+    let data = Some(collect_hanse_data());
+    let mut snapshot = SNAPSHOT.lock().unwrap();
+    let changed = *snapshot != data;
+    *snapshot = data;
+    changed
+}
+
+pub(crate) unsafe fn draw_page(window: UITownHallWindowPtr) {
+    let hanse_data = *SNAPSHOT.lock().unwrap().get_or_insert_with(|| collect_hanse_data());
 
     let mut title_p3_string: u32 = 0;
     fill_p3_string((&mut title_p3_string) as *mut _ as _, TITLE.to_bytes());
