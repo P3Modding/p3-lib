@@ -37,12 +37,21 @@ impl UITownHallWindowPtr {
         unsafe { self.get(0x30) }
     }
 
+    pub fn is_visible(&self) -> bool {
+        unsafe { self.get::<u8>(0x48) != 0 }
+    }
+
     pub fn get_selected_page(&self) -> i32 {
         unsafe { self.get(0x18e4) }
     }
 
     pub unsafe fn get_selected_alderman_mission_index(&self) -> u8 {
         self.get(0x1907)
+    }
+
+    /// Game time of the last full redraw. The window's update redraws it completely when this is from an earlier day.
+    pub unsafe fn get_field_1930_timestamp(&self) -> u32 {
+        self.get(0x1930)
     }
 
     pub unsafe fn set_field_1930_timestamp(&self, timestamp: u32) {

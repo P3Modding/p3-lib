@@ -14,6 +14,9 @@ use windows::core::PCSTR;
 const TOWN_HALL_WINDOW_OPEN_POINTER_OFFSET: u32 = UITownHallWindowPtr::VTABLE_OFFSET + 0x120;
 pub static TOWN_HALL_WINDOW_OPEN_HOOK_PTR: AtomicPtr<FunctionPointerHook> = AtomicPtr::new(std::ptr::null_mut());
 
+const TOWN_HALL_WINDOW_UPDATE_POINTER_OFFSET: u32 = UITownHallWindowPtr::VTABLE_OFFSET + 0xf4;
+pub static TOWN_HALL_WINDOW_UPDATE_HOOK_PTR: AtomicPtr<FunctionPointerHook> = AtomicPtr::new(std::ptr::null_mut());
+
 const TOWN_HALL_SIDEPANEL_SET_SELECTED_PAGE_PATCH_OFFSET: u32 = 0x1A94BC;
 pub static TOWN_HALL_SIDEPANEL_SET_SELECTED_PAGE_HOOK_PTR: AtomicPtr<CallRel32Hook> = AtomicPtr::new(std::ptr::null_mut());
 
@@ -65,6 +68,21 @@ pub unsafe extern "C" fn start() -> u32 {
         return 3;
     }
 
+    debug!("Hooking town hall window's update function through vtable");
+    match hook_function_pointer_width_module(
+        PCSTR::from_raw(ptr::null()),
+        TOWN_HALL_WINDOW_UPDATE_POINTER_OFFSET,
+        town_hall_window_update_hook as usize as u32,
+    ) {
+        Ok(hook) => {
+            debug!("Hook {hook:X?} set");
+            TOWN_HALL_WINDOW_UPDATE_HOOK_PTR.store(Box::into_raw(Box::new(hook)), Ordering::SeqCst);
+        }
+        Err(_) => {
+            return 4;
+        }
+    }
+
     0
 }
 
@@ -74,6 +92,14 @@ unsafe extern "thiscall" fn town_hall_window_open_hook(ui_town_hall_window_addre
     let orig: extern "thiscall" fn(a1: u32) = mem::transmute(orig_address);
     orig(ui_town_hall_window_address);
     crate::handle_open()
+}
+
+#[no_mangle]
+unsafe extern "thiscall" fn town_hall_window_update_hook(ui_town_hall_window_address: u32) {
+    crate::handle_update();
+    let orig_address = (*TOWN_HALL_WINDOW_UPDATE_HOOK_PTR.load(Ordering::SeqCst)).old_absolute;
+    let orig: extern "thiscall" fn(a1: u32) = mem::transmute(orig_address);
+    orig(ui_town_hall_window_address)
 }
 
 #[no_mangle]
