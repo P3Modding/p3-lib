@@ -1,0 +1,15 @@
+[package]
+name = "mod-unload-and-return"
+description = "Hold Shift when sending a ship or convoy to your trading office to unload its cargo and return to its starting point."
+edition = "2021"
+version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+name = "unload_and_return"
+
+[dependencies]
+hooklet.workspace = true
+p3-api = { path = "../p3-api" }
+strum = "0.24"
+windows = { version = "0.48", features = ["Win32_Foundation", "Win32_System_LibraryLoader", "Win32_System_ProcessStatus", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse"] }

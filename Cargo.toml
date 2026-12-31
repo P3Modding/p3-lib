@@ -21,6 +21,7 @@ members = [
     "mod-tavern-show-all-sailors",
     "mod-town-hall-details",
     "mod-trading-office-prices-synchronization",
+    "mod-unload-and-return",
     "navpointmatrixcli",
     #"p3-agent",
     "p3-agent-loader",

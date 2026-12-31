@@ -29,6 +29,7 @@ jobs:
         mv target/i686-pc-windows-msvc/release/shipyard_details.dll ./mods/
         mv target/i686-pc-windows-msvc/release/tavern_show_all_sailors.dll ./mods/
         mv target/i686-pc-windows-msvc/release/town_hall_details.dll ./mods/
+        mv target/i686-pc-windows-msvc/release/unload_and_return.dll ./mods/
         mkdir files
         mv target/i686-pc-windows-msvc/release/aimcli.exe ./files
         mv target/i686-pc-windows-msvc/release/cprcli.exe ./files
