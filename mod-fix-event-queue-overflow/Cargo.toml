@@ -1,0 +1,13 @@
+[package]
+name = "mod-fix-event-queue-overflow"
+edition = "2021"
+version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+name = "fix_event_queue_overflow"
+
+[dependencies]
+hooklet.workspace = true
+log.workspace = true
+win_dbg_logger.workspace = true
