@@ -1,0 +1,14 @@
+[package]
+name = "mod-competitor-trade-targets"
+description = "Competitors choose the towns they trade with by the value of the load and the time the trip takes."
+edition = "2021"
+version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+name = "competitor_trade_targets"
+
+[dependencies]
+hooklet.workspace = true
+log.workspace = true
+p3-api = { path = "../p3-api" }
