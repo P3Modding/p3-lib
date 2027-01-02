@@ -1,0 +1,14 @@
+[package]
+name = "mod-autosave-history"
+description = "Keeps the last autosaves and one per month instead of overwriting the only one, with a free choice of the interval and a quicksave key."
+edition = "2021"
+version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+name = "autosave_history"
+
+[dependencies]
+hooklet.workspace = true
+log.workspace = true
+p3-api = { path = "../p3-api" }
